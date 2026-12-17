@@ -1,0 +1,21 @@
+# Logs
+logs
+*.log
+pnpm-debug.log*
+
+node_modules
+dist
+coverage
+*.tgz
+*.local
+*.tsbuildinfo
+
+# Claude Code 本地配置
+.claude/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea
+.DS_Store

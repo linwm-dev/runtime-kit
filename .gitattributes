@@ -1,0 +1,2 @@
+# 统一使用 LF 行尾，避免 Windows autocrlf 产生批量警告和无意义 diff
+* text=auto eol=lf

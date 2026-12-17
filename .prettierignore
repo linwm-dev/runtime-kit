@@ -1,0 +1,12 @@
+# Prettier 3 已自动遵守根目录的 .gitignore，这里只补充仍受 Git 跟踪但不应格式化的文件。
+
+pnpm-lock.yaml
+
+# changesets 生成的变更日志
+CHANGELOG.md
+
+# Markdown 文档保持作者排版，只改文档时不因排版差异让检查失败。
+*.md
+
+# 编辑器扩展在本地生成的运行时脚本：它自带的 .gitignore 位于子目录中，Prettier 只读取根目录的 .gitignore。
+.github/modernize/

@@ -1,0 +1,19 @@
+// 发布产物：src/ 编译到 dist/，生成类型声明与映射。测试文件不进入产物。
+// 不加载任何全局类型包（types: []），源码误用 Node.js 专有 API 时构建失败。
+{
+  "extends": "./tsconfig.json",
+  "include": ["src"],
+  "exclude": ["src/**/__tests__"],
+  "compilerOptions": {
+    "types": [],
+    "allowJs": false,
+    "checkJs": false,
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+    // 随包发布 src/：声明映射让编辑器「转到定义」直接打开源码，源码映射便于调试
+    "declarationMap": true,
+    "sourceMap": true
+  }
+}

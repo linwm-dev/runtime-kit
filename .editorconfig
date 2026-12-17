@@ -1,0 +1,18 @@
+# @see: http://editorconfig.org
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 2
+# 与 Prettier 的 printWidth 保持一致
+max_line_length = 100
+trim_trailing_whitespace = true
+
+[*.md]
+max_line_length = off
+# Markdown 可能使用行尾空格表示换行，因此不自动修剪
+trim_trailing_whitespace = false

@@ -1,30 +1,10 @@
-// 类型检查（不输出文件）：源码、测试与根目录的配置、脚本。
-// 发布产物由 tsconfig.build.json 编译，它只包含 src/ 且不加载 Node 类型，用来保证源码不依赖 Node 专有的 API。
+// 根目录文件的类型检查：共用的配置与脚本（运行在 Node.js 中）。各包的源码与测试由各自的 tsconfig.json 检查。
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    // 产物保留 ES2020 语法：覆盖仍在使用的旧 WebView，更新的环境由使用方的打包工具按自己的目标处理
-    "target": "ES2020",
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
-    // 按 Node.js 的 ESM 规则解析，产物中的相对导入带 .js 扩展名，可被打包工具和 Node.js 直接加载
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    // 源码中的相对导入写 .ts 扩展名，编译时改写为 .js（TypeScript 5.7+）
-    "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": true,
-    "verbatimModuleSyntax": true,
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
-    "allowUnreachableCode": false,
-    "allowUnusedLabels": false,
-    "skipLibCheck": true,
-    // 测试与配置文件运行在 Node.js 中
     "types": ["node"],
     "allowJs": true,
-    "checkJs": true,
-    "noEmit": true
+    "checkJs": true
   },
-  "include": ["src", "*.ts", "*.js", "scripts"]
+  "include": ["*.ts", "*.js", "scripts"]
 }

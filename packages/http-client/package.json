@@ -1,0 +1,62 @@
+{
+  "name": "@linwm-dev/http-client",
+  "version": "0.1.0",
+  "description": "基于 axios 的类型化请求客户端：响应包解包、错误归类、会话失效处理与凭证同源保护",
+  "keywords": [
+    "axios",
+    "http",
+    "http-client",
+    "request",
+    "typescript",
+    "envelope",
+    "session",
+    "error-handling"
+  ],
+  "license": "MIT",
+  "author": "linweimin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linwm-dev/runtime-kit.git",
+    "directory": "packages/http-client"
+  },
+  "homepage": "https://github.com/linwm-dev/runtime-kit/tree/main/packages/http-client#readme",
+  "bugs": {
+    "url": "https://github.com/linwm-dev/runtime-kit/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/__tests__",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/clean.mjs dist && tsc -p tsconfig.build.json",
+    "type-check": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "lint:package": "publint --strict && attw --pack --profile esm-only",
+    "prepack": "pnpm build"
+  },
+  "peerDependencies": {
+    "axios": "^1.20.0"
+  },
+  "devDependencies": {
+    "axios": "1.21.1",
+    "happy-dom": "21.0.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

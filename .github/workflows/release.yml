@@ -1,0 +1,45 @@
+# 发布：手动触发（Actions → Release → Run workflow）。
+# - 有待发布的 changeset 时：创建或更新「发布新版本」合并请求（更新版本号与 CHANGELOG），合并后再次触发；
+# - 没有待发布的 changeset 时：完整检查通过后，把尚未发布的版本发布到 npm，并附带来源证明（provenance）。
+#
+# 使用前的一次性设置：
+# 1. 仓库 Settings → Secrets and variables → Actions 中添加 NPM_TOKEN（npm 上可发布 @linwm-dev 作用域的令牌）；
+# 2. 仓库 Settings → Actions → General 中勾选「Allow GitHub Actions to create and approve pull requests」。
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  # npm 来源证明需要 OIDC 令牌
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # pnpm 版本取自 package.json 的 packageManager 字段
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: changesets/action@v1
+        with:
+          version: pnpm version-packages
+          # release 脚本先执行完整检查，再执行 changeset publish（只发布 npm 上还没有的版本）
+          publish: pnpm release
+          commit: 'chore: 发布新版本'
+          title: 'chore: 发布新版本'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: 'true'

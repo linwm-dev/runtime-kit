@@ -7,8 +7,8 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   globalIgnores([
-    'dist/**',
-    'coverage/**',
+    '**/dist/**',
+    '**/coverage/**',
     // 编辑器扩展在本地生成的运行时脚本（自带 .gitignore，不入库）；ESLint 不读取嵌套的 .gitignore
     '.github/modernize/**',
   ]),
@@ -43,13 +43,14 @@ export default defineConfig(
     },
   },
   {
-    // 库源码运行在浏览器（也可在 Node.js 18+ 中使用），只允许两者共有的全局对象由类型检查兜底
-    files: ['src/**/*.ts'],
-    ignores: ['src/**/__tests__/**'],
+    // 各包的源码运行在浏览器中（个别包也可在 Node.js 中使用，由各包的构建配置约束可用的 API）
+    files: ['packages/*/src/**/*.ts'],
+    ignores: ['packages/*/src/**/__tests__/**'],
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['src/**/__tests__/**/*.ts', '*.{js,ts}', 'scripts/**/*.mjs'],
+    // 测试、配置与脚本运行在 Node.js 中（测试也会用到浏览器的全局对象）
+    files: ['packages/*/src/**/__tests__/**/*.ts', '**/*.config.{js,ts}', 'scripts/**/*.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {

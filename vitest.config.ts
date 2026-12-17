@@ -1,25 +1,31 @@
 import { defineConfig } from 'vitest/config';
 
 /**
- * 单元测试：测试文件放在被测文件同级的 __tests__/ 目录。默认运行在 Node.js 中；
- * 依赖页面地址的用例在文件头部用 `@vitest-environment happy-dom` 切换到浏览器环境。
+ * 单元测试入口：每个包是一个测试项目（各包的 vitest.config.ts 定义测试文件与运行环境），
+ * 覆盖率在这里统一收集，门槛按包分别设置。
  */
 export default defineConfig({
   test: {
-    include: ['src/**/__tests__/**/*.spec.ts'],
-    environment: 'node',
-    restoreMocks: true,
+    projects: ['packages/*'],
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.ts'],
-      exclude: ['src/**/__tests__/**'],
+      include: ['packages/*/src/**/*.ts'],
+      exclude: ['**/__tests__/**'],
       reporter: ['text', 'html'],
-      // 门槛低于当前实际覆盖率少许，防止新增代码不带测试；提高覆盖率后同步上调
+      // 门槛低于各包当前实际覆盖率少许，防止新增代码不带测试；提高覆盖率后同步上调
       thresholds: {
-        statements: 97,
-        branches: 92,
-        functions: 97,
-        lines: 98,
+        'packages/http-client/src/**': {
+          statements: 97,
+          branches: 92,
+          functions: 97,
+          lines: 98,
+        },
+        'packages/ali-oss-uploader/src/**': {
+          statements: 98,
+          branches: 96,
+          functions: 98,
+          lines: 98,
+        },
       },
     },
   },

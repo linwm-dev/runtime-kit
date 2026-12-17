@@ -1,56 +1,24 @@
 {
-  "name": "@linwm-dev/http-client",
-  "version": "0.1.0",
-  "description": "基于 axios 的类型化请求客户端：响应包解包、错误归类、会话失效处理与凭证同源保护",
-  "keywords": [
-    "axios",
-    "http",
-    "http-client",
-    "request",
-    "typescript",
-    "envelope",
-    "session",
-    "error-handling"
-  ],
+  "name": "runtime-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "@linwm-dev 作用域下的浏览器运行时库：请求客户端、OSS 直传等",
   "license": "MIT",
   "author": "linweimin",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/linwm-dev/http-client.git"
-  },
-  "homepage": "https://github.com/linwm-dev/http-client#readme",
-  "bugs": {
-    "url": "https://github.com/linwm-dev/http-client/issues"
+    "url": "git+https://github.com/linwm-dev/runtime-kit.git"
   },
   "type": "module",
-  "sideEffects": false,
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./testing": {
-      "types": "./dist/testing/index.d.ts",
-      "default": "./dist/testing/index.js"
-    },
-    "./package.json": "./package.json"
-  },
-  "files": [
-    "dist",
-    "src",
-    "!src/**/__tests__",
-    "CHANGELOG.md"
-  ],
   "scripts": {
-    "build": "node scripts/clean.mjs dist && tsc -p tsconfig.build.json",
+    "build": "pnpm -r build",
     "lint": "eslint . --max-warnings 0 && prettier . --check --cache",
     "lint:fix": "eslint . --fix && prettier . --write --cache",
-    "lint:package": "publint --strict && attw --pack --profile esm-only",
-    "type-check": "tsc -p tsconfig.json",
+    "lint:package": "pnpm -r lint:package",
+    "type-check": "tsc -p tsconfig.json && pnpm -r type-check",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check": "pnpm lint && pnpm type-check && pnpm test:coverage && pnpm build && pnpm lint:package",
-    "prepack": "pnpm build",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm check && changeset publish"
@@ -60,28 +28,20 @@
     "singleQuote": true,
     "arrowParens": "avoid"
   },
-  "peerDependencies": {
-    "axios": "^1.20.0"
-  },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.6",
     "@changesets/cli": "3.2.0",
     "@eslint/js": "10.0.1",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",
-    "axios": "1.21.1",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
     "globals": "17.14.0",
-    "happy-dom": "21.0.4",
     "prettier": "3.10.1",
     "publint": "0.3.25",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "vitest": "5.1.2"
   },
-  "packageManager": "pnpm@12.15.0",
-  "publishConfig": {
-    "access": "public"
-  }
+  "packageManager": "pnpm@12.15.0"
 }

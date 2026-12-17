@@ -6,8 +6,6 @@
   "exclude": ["src/**/__tests__"],
   "compilerOptions": {
     "types": [],
-    "allowJs": false,
-    "checkJs": false,
     "noEmit": false,
     "rootDir": "src",
     "outDir": "dist",

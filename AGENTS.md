@@ -10,7 +10,8 @@
   - `@linwm-dev/ali-oss-uploader`：浏览器直传阿里云 OSS（peer 依赖 `ali-oss`）。
 - 根目录不发布（`private`），只放共用的工具链：TypeScript 基础配置、ESLint、Prettier、Vitest 项目与覆盖率、changesets、CI。
 - 通用库，面向任意项目：代码、注释、文档、测试数据都不得包含特定公司、产品或业务的信息（域名、接口路径、Bucket、业务码等用 `api.test`、`/users`、`bucket`、`images/a.png` 这类中性示例）。
-- 与框架无关：不依赖 Vue、React 等任何框架。各包的设计说明与 API 见包内的 README.md。
+- 与框架无关：`packages/` 下的包不依赖 Vue、React 等任何框架。各包的设计说明与 API 见包内的 README.md。
+- `docs/` 放跨项目共用的文档，不属于任何发布包。目前只有 `docs/ui-interaction/`：前端界面交互约定（[界面交互与表单规范](docs/ui-interaction/界面交互与表单规范.md)）。同样不得包含特定公司、产品或业务的信息；修改规则时同步更新文档的版本号与修订记录，规则编号一经发布不复用。只改文档不需要检查，也不需要 changeset。
 
 ## 约定
 

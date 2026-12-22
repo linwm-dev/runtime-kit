@@ -2,7 +2,7 @@
   "name": "runtime-kit",
   "version": "0.0.0",
   "private": true,
-  "description": "@linwm-dev 作用域下的浏览器运行时库：请求客户端、OSS 直传等",
+  "description": "多项目公共包",
   "license": "MIT",
   "author": "linweimin",
   "repository": {

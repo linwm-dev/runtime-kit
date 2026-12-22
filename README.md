@@ -2,12 +2,13 @@
 
 [![CI](https://github.com/linwm-dev/runtime-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/linwm-dev/runtime-kit/actions/workflows/ci.yml)
 
-`@linwm-dev` 作用域下的浏览器运行时库：把各项目反复实现、又逐渐分叉的基础能力（请求、上传等）收拢为独立发布的包。
+`@linwm-dev` 作用域下的浏览器运行时库：把各项目反复实现、又逐渐分叉的基础能力（请求、上传、国际化等）收拢为独立发布的包。
 
 | 包 | 说明 | 依赖 |
 | --- | --- | --- |
 | [`@linwm-dev/http-client`](packages/http-client) | 基于 axios 的类型化请求客户端：响应包解包、错误归类、会话失效处理、凭证同源保护，附带测试用的模拟后端 | peer：`axios` |
 | [`@linwm-dev/ali-oss-uploader`](packages/ali-oss-uploader) | 浏览器直传阿里云 OSS：STS 凭证缓存、预签名上传（进度与取消）、大文件分片、防孤儿文件的上传会话 | peer：`ali-oss` |
+| [`@linwm-dev/i18n-kit`](packages/i18n-kit) | i18n 翻译 key 规则：大小写前缀、历史 key 别名、扁平 key 查找与缺失处理，不绑定 i18n 库 | 无 |
 
 各包的安装、用法与 API 见包内的 README。
 
@@ -15,7 +16,7 @@
 
 - **不含业务约定**：后端地址、响应包格式、凭证来源、对象路径等都由使用方在创建实例时提供；
 - **与框架无关**：不依赖 Vue、React；需要绑定生命周期的地方（如上传会话的清理）由使用方一行代码接入；
-- **包之间互相独立**：各包只有自己的 peer 依赖，按需安装，独立版本；
+- **包之间互相独立**：各包最多只有自己的 peer 依赖，按需安装，独立版本；
 - **类型与产物**：TypeScript 严格模式编写，发布 ES2020 语法的 ESM、类型声明与源码映射；发布前用 publint 与 Are the Types Wrong 校验；
 - **失败可归类**：每个包把请求失败归为有限的几个类别，调用方按类别处理，不解析错误文字。
 
@@ -25,7 +26,8 @@
 runtime-kit/
 ├─ packages/
 │  ├─ http-client/          # @linwm-dev/http-client
-│  └─ ali-oss-uploader/     # @linwm-dev/ali-oss-uploader
+│  ├─ ali-oss-uploader/     # @linwm-dev/ali-oss-uploader
+│  └─ i18n-kit/             # @linwm-dev/i18n-kit
 ├─ scripts/                 # 构建用的小工具
 ├─ .changeset/              # 待发布的变更说明
 ├─ .github/workflows/       # CI（每次推送完整检查）与发布（手动触发）

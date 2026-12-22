@@ -26,6 +26,13 @@ export default defineConfig({
           functions: 98,
           lines: 98,
         },
+        // 纯逻辑、没有环境差异，要求完全覆盖
+        'packages/i18n-kit/src/**': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100,
+        },
       },
     },
   },

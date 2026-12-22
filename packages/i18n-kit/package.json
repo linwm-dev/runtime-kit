@@ -1,0 +1,50 @@
+{
+  "name": "@linwm-dev/i18n-kit",
+  "version": "0.1.0",
+  "description": "i18n 翻译 key 规则：大小写前缀、历史 key 别名、扁平 key 查找与缺失处理，不绑定 i18n 库与框架",
+  "keywords": [
+    "i18n",
+    "translate",
+    "translation-key",
+    "key-resolver",
+    "vue-i18n",
+    "i18next",
+    "typescript"
+  ],
+  "license": "MIT",
+  "author": "linweimin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linwm-dev/runtime-kit.git",
+    "directory": "packages/i18n-kit"
+  },
+  "homepage": "https://github.com/linwm-dev/runtime-kit/tree/main/packages/i18n-kit#readme",
+  "bugs": {
+    "url": "https://github.com/linwm-dev/runtime-kit/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/__tests__",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/clean.mjs dist && tsc -p tsconfig.build.json",
+    "type-check": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "lint:package": "publint --strict && attw --pack --profile esm-only",
+    "prepack": "pnpm build"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,18 @@
+// 发布产物：src/ 编译到 dist/，生成类型声明与映射。测试文件不进入产物。
+// 本包是运行在 Node.js 中的开发工具，沿用 tsconfig.json 加载的 Node 类型；不加载 DOM 类型，误用浏览器 API 时构建失败。
+{
+  "extends": "./tsconfig.json",
+  "include": ["src"],
+  "exclude": ["src/**/__tests__"],
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+    // 随包发布 src/：声明映射让编辑器「转到定义」直接打开源码，源码映射便于调试
+    "declarationMap": true,
+    "sourceMap": true
+  }
+}

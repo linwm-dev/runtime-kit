@@ -33,6 +33,12 @@ export default defineConfig({
           functions: 100,
           lines: 100,
         },
+        'packages/i18n-check/src/**': {
+          statements: 98,
+          branches: 94,
+          functions: 98,
+          lines: 98,
+        },
       },
     },
   },

@@ -1,0 +1,54 @@
+{
+  "name": "@linwm-dev/i18n-check",
+  "version": "0.1.0",
+  "description": "i18n 静态检查：语言包对齐、空词条、插值占位符、历史别名，以及源码中引用的翻译 key 是否存在",
+  "keywords": [
+    "i18n",
+    "i18n-check",
+    "lint",
+    "translation-key",
+    "missing-translation",
+    "vue-i18n",
+    "i18next",
+    "typescript"
+  ],
+  "license": "MIT",
+  "author": "linweimin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linwm-dev/runtime-kit.git",
+    "directory": "packages/i18n-check"
+  },
+  "homepage": "https://github.com/linwm-dev/runtime-kit/tree/main/packages/i18n-check#readme",
+  "bugs": {
+    "url": "https://github.com/linwm-dev/runtime-kit/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/__tests__",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/clean.mjs dist && tsc -p tsconfig.build.json",
+    "type-check": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "lint:package": "publint --strict && attw --pack --profile esm-only",
+    "prepack": "pnpm build"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

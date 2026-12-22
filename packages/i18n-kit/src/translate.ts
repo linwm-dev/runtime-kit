@@ -3,8 +3,13 @@ import { createKeyParser } from './keys.ts';
 import type { KeyPrefixes, ParsedKey } from './keys.ts';
 import type { KeyResolver } from './resolver.ts';
 
-/** 翻译函数：key 之后的参数（插值、复数等）原样传给底层 i18n 库 */
-export type Translate = (key: string, ...args: unknown[]) => string;
+/**
+ * 翻译函数：key 之后的参数（插值、复数等）原样传给底层 i18n 库。
+ *
+ * `createTranslate` 返回的函数接受任意字符串，接口下发的动态 key 直接使用它；
+ * 赋值给 `Translate<TranslationKey<typeof messages>>` 后，只接受语言包中存在的 key。
+ */
+export type Translate<TKey extends string = string> = (key: TKey, ...args: unknown[]) => string;
 
 export interface TranslateOptions {
   /** 把 key 换成语言包中存在的完整路径，不存在时返回 null（通常由 `createKeyResolver` 创建） */

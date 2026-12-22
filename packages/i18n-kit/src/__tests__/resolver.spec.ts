@@ -109,6 +109,46 @@ describe('createKeyResolver', () => {
     expect(resolve('common.save')).toBeNull();
   });
 
+  describe('扁平 key 的查找缓存', () => {
+    it('再次查找时不重复遍历命名空间', () => {
+      const alias = vi.fn((key: string) => key);
+      const resolve = createKeyResolver({ messages: () => messages, alias, flatKeys: true });
+      resolve('home');
+      const firstCalls = alias.mock.calls.length;
+      expect(firstCalls).toBeGreaterThan(1);
+      expect(resolve('home')).toBe('common.home');
+      expect(alias).toHaveBeenCalledTimes(firstCalls + 1);
+    });
+
+    it('不同语言包的结果互不影响', () => {
+      const zh: Messages = { a: { save: '保存' } };
+      const en: Messages = { b: { save: 'save' } };
+      let current = zh;
+      const resolve = createKeyResolver({ messages: () => current, flatKeys: true });
+      expect(resolve('save')).toBe('a.save');
+      current = en;
+      expect(resolve('save')).toBe('b.save');
+      current = zh;
+      expect(resolve('save')).toBe('a.save');
+    });
+
+    it('语言包被原地修改时，补充的词条可以查到，移除的词条重新查找', () => {
+      const first: Record<string, string> = {};
+      const second: Record<string, string> = {};
+      const resolve = createKeyResolver({ messages: () => ({ first, second }), flatKeys: true });
+      const stable: Messages = { first, second };
+      const resolveStable = createKeyResolver({ messages: () => stable, flatKeys: true });
+      expect(resolveStable('save')).toBeNull();
+      first.save = 'save';
+      second.save = 'save';
+      expect(resolveStable('save')).toBe('first.save');
+      delete first.save;
+      expect(resolveStable('save')).toBe('second.save');
+      // 每次都返回新对象的语言包没有缓存可用，结果仍然正确
+      expect(resolve('save')).toBe('second.save');
+    });
+  });
+
   it('多个定位函数可以用 ?? 组合出兜底语言', () => {
     const current = createKeyResolver({ messages: () => ({ common: { save: '保存' } }) });
     const backup = createKeyResolver({ messages: () => messages });

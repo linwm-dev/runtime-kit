@@ -114,6 +114,23 @@ const backup = createKeyResolver({ messages: () => messages.en });
 createTranslate({ resolve: key => current(key) ?? backup(key), translate: nativeTranslate });
 ```
 
+扁平 key 的查找结果会按语言包缓存，因此 `alias` 对相同的 key 必须返回相同的结果。
+
+### key 的类型检查
+
+`translate` 接受任意字符串，用于接口下发的动态 key。代码中写死的 key 可以换成更严格的类型，编辑器会提示可用的 key，写错时类型检查报错：
+
+```ts
+import type { Translate, TranslationKey } from '@linwm-dev/i18n-kit';
+
+export const strictTranslate: Translate<TranslationKey<typeof messages.en>> = translate;
+
+strictTranslate('+common.save'); // 通过
+strictTranslate('common.svae');  // 类型错误
+```
+
+只有类型，没有运行时开销。语言包不能标注为 `Record<string, string>` 这类宽泛的类型，否则推导不出具体的 key；省略命名空间的写法不在类型之内。
+
 ### 缺失的词条
 
 默认显示去掉前缀并转换后的 key。接口下发的普通文字（不是 key）也会走到这里，并按原文显示。
@@ -164,6 +181,8 @@ createTranslate({
 | --- | --- |
 | `createKeyParser(prefixes?)` | 创建解析函数，返回 `{ raw, key, transform }`；静态检查等工具可用它保持与运行时一致的规则 |
 | `CASE_PREFIXES` | 默认前缀表 |
+| `MessagePath<TMessages>` | 类型：语言包中全部词条的完整路径 |
+| `TranslationKey<TMessages, TPrefix?>` | 类型：可以书写的 key（完整路径及其带前缀的写法），自定义前缀表时用 `TPrefix` 给出实际的前缀 |
 | `hasMessage(messages, path)` | 判断词条是否存在；命名空间与原型属性不算词条，空字符串算 |
 | `capitalize` / `capitalizeWords` | 首字母大写 / 每个单词首字母大写，用于组合自定义前缀表 |
 

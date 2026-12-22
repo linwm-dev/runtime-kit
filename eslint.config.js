@@ -45,13 +45,8 @@ export default defineConfig(
   {
     // 各包的源码运行在浏览器中（个别包也可在 Node.js 中使用，由各包的构建配置约束可用的 API）
     files: ['packages/*/src/**/*.ts'],
-    ignores: ['packages/*/src/**/__tests__/**', 'packages/i18n-check/**'],
+    ignores: ['packages/*/src/**/__tests__/**'],
     languageOptions: { globals: globals.browser },
-  },
-  {
-    // 运行在 Node.js 中的开发工具
-    files: ['packages/i18n-check/src/**/*.ts'],
-    languageOptions: { globals: globals.node },
   },
   {
     // 测试、配置与脚本运行在 Node.js 中（测试也会用到浏览器的全局对象）

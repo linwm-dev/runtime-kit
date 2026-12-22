@@ -1,9 +1,0 @@
-// 本包的类型检查（不输出文件）：源码、测试与测试配置。发布产物由 tsconfig.build.json 编译。
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    // 测试与配置文件运行在 Node.js 中
-    "types": ["node"]
-  },
-  "include": ["src", "*.ts"]
-}

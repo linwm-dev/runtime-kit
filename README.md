@@ -61,7 +61,7 @@ pnpm check          # lint、类型检查、带覆盖率门槛的单元测试、
 
 1. 在 `packages/` 下新建目录，参照现有包准备 `package.json`、`tsconfig.json`、`tsconfig.build.json`、`vitest.config.ts`、README、CHANGELOG 与 LICENSE；
 2. 在根目录 `vitest.config.ts` 中为它设置覆盖率门槛；
-3. 在本 README 的包列表与 `CLAUDE.md` 中登记。
+3. 在本 README 的包列表与 `AGENTS.md` 中登记。
 
 ## 发布
 

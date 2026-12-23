@@ -1,7 +1,5 @@
 # 协作规范
 
-> `AGENTS.md` 与 `CLAUDE.md` 是同一份文件的硬链接，修改任一文件都会同步反映到另一文件。
-
 ## 仓库说明
 
 - runtime-kit：`@linwm-dev` 作用域下浏览器运行时库的 monorepo（pnpm 工作区），各包独立发布到 npm、独立版本。

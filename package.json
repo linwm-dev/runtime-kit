@@ -4,7 +4,7 @@
   "private": true,
   "description": "多项目公共包",
   "license": "MIT",
-  "author": "linweimin",
+  "author": "linwm",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/linwm-dev/runtime-kit.git"

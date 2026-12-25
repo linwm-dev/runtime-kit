@@ -20,14 +20,16 @@ const sdk = vi.hoisted(() => {
       headers?: object;
       partSize?: number;
       parallel?: number;
-      progress: (ratio: number, checkpoint?: { uploadId: string }) => void;
+      checkpoint?: { uploadId: string };
+      progress: (ratio: number, checkpoint?: { uploadId: string } | null) => void;
     },
   ) => Promise<unknown>;
 
   const defaultMultipart: MultipartImpl = (_client, _key, _file, options) => {
     options.progress(0, { uploadId: 'upload-1' });
     options.progress(0.5, { uploadId: 'upload-1' });
-    options.progress(1);
+    // SDK 合并完成时传入的断点为 null
+    options.progress(1, null);
     return Promise.resolve({});
   };
 
@@ -388,6 +390,9 @@ describe('取消', () => {
 
 describe('分片上传', () => {
   const big = () => file(2048);
+  /** 模拟 SDK 在请求前取凭证 */
+  const refreshToken = (client: InstanceType<typeof FakeClient>) =>
+    (client.options.refreshSTSToken as () => Promise<Record<string, string>>)();
 
   it('超过阈值时使用 SDK 分片上传：独立客户端、内容类型与其他请求头分开传入', async () => {
     const { uploader, transport } = setup({
@@ -434,11 +439,12 @@ describe('分片上传', () => {
     expect(options).not.toHaveProperty('parallel');
   });
 
-  it('每次分片上传使用新的客户端；SDK 换新凭证时取缓存', async () => {
+  it('每次分片上传使用新的客户端；SDK 每个请求前取凭证，缓存有效时不重新申请', async () => {
     const { uploader, getCredentials } = setup({ multipartThreshold: 1024 });
     await uploader.upload(big(), { key: 'a' });
     await uploader.upload(big(), { key: 'b' });
     expect(FakeClient.instances).toHaveLength(2);
+    expect(FakeClient.instances[0]?.options.refreshSTSTokenInterval).toBe(0);
 
     const refresh = FakeClient.instances[0]?.options.refreshSTSToken as () => Promise<unknown>;
     await expect(refresh()).resolves.toEqual({
@@ -447,6 +453,112 @@ describe('分片上传', () => {
       stsToken: 'token-1',
     });
     expect(getCredentials).toHaveBeenCalledTimes(1);
+  });
+
+  it('上传途中凭证进入换新窗口时，下一个请求使用新凭证', async () => {
+    const getCredentials = vi
+      .fn<() => Promise<StsCredentials>>()
+      .mockResolvedValueOnce(credentials())
+      .mockResolvedValue(credentials({ securityToken: 'token-2', expiration: NOW + 2 * HOUR }));
+    FakeClient.multipart = async client => {
+      vi.setSystemTime(NOW + HOUR - 60_000);
+      await expect(refreshToken(client)).resolves.toMatchObject({ stsToken: 'token-2' });
+      return {};
+    };
+    const { uploader } = setup({ multipartThreshold: 1024, getCredentials });
+    await uploader.upload(big(), { key: 'a' });
+    expect(getCredentials).toHaveBeenCalledTimes(2);
+  });
+
+  it('403 时换新凭证，从断点继续一次', async () => {
+    const getCredentials = vi
+      .fn<() => Promise<StsCredentials>>()
+      .mockResolvedValueOnce(credentials())
+      .mockResolvedValue(credentials({ securityToken: 'token-2' }));
+    const checkpoint = { uploadId: 'upload-3' };
+    const checkpoints: unknown[] = [];
+    FakeClient.multipart = async (client, _key, _file, options) => {
+      checkpoints.push(options.checkpoint);
+      if (checkpoints.length === 1) {
+        options.progress(0.5, checkpoint);
+        throw sdkError({ status: 403, code: 'InvalidAccessKeyId' });
+      }
+      await expect(refreshToken(client)).resolves.toMatchObject({ stsToken: 'token-2' });
+      options.progress(1, null);
+      return {};
+    };
+    const { uploader } = setup({ multipartThreshold: 1024, getCredentials });
+    await expect(uploader.upload(big(), { key: 'a' })).resolves.toMatchObject({ key: 'a' });
+
+    expect(checkpoints).toEqual([undefined, checkpoint]);
+    expect(checkpoints[1]).toBe(checkpoint);
+    expect(getCredentials).toHaveBeenCalledTimes(2);
+    expect(FakeClient.instances).toHaveLength(1);
+    expect(FakeClient.instances[0]?.abortMultipartUpload).not.toHaveBeenCalled();
+  });
+
+  it('重试后仍为 403：只重试一次，归为 http 并中止这次分片上传', async () => {
+    FakeClient.multipart = (_client, _key, _file, options) => {
+      options.progress(0, { uploadId: 'upload-4' });
+      return Promise.reject(sdkError({ status: 403, code: 'AccessDenied' }));
+    };
+    const { uploader, getCredentials } = setup({ multipartThreshold: 1024 });
+    await expect(uploader.upload(big(), { key: 'a' })).rejects.toMatchObject({
+      kind: 'http',
+      status: 403,
+      code: 'AccessDenied',
+    });
+    const [client] = FakeClient.instances;
+    expect(client?.multipartUpload).toHaveBeenCalledTimes(2);
+    expect(client?.abortMultipartUpload).toHaveBeenCalledExactlyOnceWith('a', 'upload-4');
+    expect(getCredentials).toHaveBeenCalledTimes(2);
+  });
+
+  it('403 后申请新凭证失败：抛出原始异常，不再上传', async () => {
+    const failure = new Error('sts down');
+    const getCredentials = vi
+      .fn<() => Promise<StsCredentials>>()
+      .mockResolvedValueOnce(credentials())
+      .mockRejectedValue(failure);
+    FakeClient.multipart = () => Promise.reject(sdkError({ status: 403 }));
+    const { uploader } = setup({ multipartThreshold: 1024, getCredentials });
+    await expect(uploader.upload(big(), { key: 'a' })).rejects.toBe(failure);
+    expect(FakeClient.instances[0]?.multipartUpload).toHaveBeenCalledTimes(1);
+  });
+
+  it('403 后等待新凭证时取消：立即以 canceled 结束，不再上传', async () => {
+    const controller = new AbortController();
+    const getCredentials = vi
+      .fn<() => Promise<StsCredentials>>()
+      .mockResolvedValueOnce(credentials())
+      .mockImplementation(() => new Promise(() => undefined));
+    FakeClient.multipart = () => Promise.reject(sdkError({ status: 403 }));
+    const { uploader } = setup({ multipartThreshold: 1024, getCredentials });
+    const pending = uploader.upload(big(), { key: 'a', signal: controller.signal });
+    await vi.waitFor(() => {
+      expect(getCredentials).toHaveBeenCalledTimes(2);
+    });
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ kind: 'canceled' });
+    expect(FakeClient.instances[0]?.multipartUpload).toHaveBeenCalledTimes(1);
+  });
+
+  it('上传途中换新凭证失败：抛出原始异常；接口自身的 403 不当作 OSS 拒绝，不重试', async () => {
+    const failure = Object.assign(new Error('forbidden'), { status: 403 });
+    const getCredentials = vi
+      .fn<() => Promise<StsCredentials>>()
+      .mockResolvedValueOnce(credentials())
+      .mockRejectedValue(failure);
+    FakeClient.multipart = async client => {
+      vi.setSystemTime(NOW + HOUR);
+      // SDK 把分片中的异常复制为新的 Error
+      await refreshToken(client).catch((error: unknown) => {
+        throw sdkError({ ...(error as object) });
+      });
+    };
+    const { uploader } = setup({ multipartThreshold: 1024, getCredentials });
+    await expect(uploader.upload(big(), { key: 'a' })).rejects.toBe(failure);
+    expect(FakeClient.instances[0]?.multipartUpload).toHaveBeenCalledTimes(1);
   });
 
   it('取消：调用 SDK 的 cancel，以 canceled 结束，并尽力中止这次分片上传', async () => {

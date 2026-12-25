@@ -12,6 +12,7 @@ import type OSS from 'ali-oss';
 import type { ResolvedCredentials } from './credentials.ts';
 
 export type OssClient = OSS;
+export type OssCheckpoint = OSS.Checkpoint;
 type OssClientConstructor = typeof OSS;
 
 let sdk: Promise<OssClientConstructor> | undefined;

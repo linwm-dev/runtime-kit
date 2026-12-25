@@ -6,6 +6,8 @@
  *   不用 SDK 的 put，是因为它在浏览器中既不报告进度，也不能取消单个请求；
  * - 分片上传（超过 multipartThreshold）：使用 SDK 的 multipartUpload，并行上传分片，长时间上传中自动换新凭证；
  *   失败或取消后尽力中止这次分片上传，清理已上传的分片。
+ *
+ * 两种方式被拒（403）时都换新凭证重试一次，分片上传从已完成的分片继续。
  */
 import { createReporter } from './callbacks.ts';
 import { createCredentialCache } from './credentials.ts';
@@ -16,7 +18,7 @@ import { xhrTransport } from './transport.ts';
 
 import type { ErrorReporter } from './callbacks.ts';
 import type { ResolvedCredentials, StsCredentials } from './credentials.ts';
-import type { OssClient } from './sdk.ts';
+import type { OssCheckpoint, OssClient } from './sdk.ts';
 import type { OssTransport, TransportResponse } from './transport.ts';
 
 export interface OssUploaderOptions {
@@ -38,7 +40,10 @@ export interface OssUploaderOptions {
   readonly parallel?: number;
   /** 单次请求的超时（ms）：简单上传为整个文件，分片上传为每个分片。默认 0，不限 */
   readonly timeout?: number;
-  /** 凭证到期前多久换新（ms），默认 60 秒 */
+  /**
+   * 凭证到期前多久换新（ms），默认 60 秒。应明显小于凭证的有效期，否则申请到的凭证不会被缓存，
+   * 每次上传、每个分片都会重新申请
+   */
   readonly renewBeforeExpiry?: number;
   /** 简单上传的传输函数，默认使用 XMLHttpRequest；在没有 XMLHttpRequest 的环境中提供 */
   readonly transport?: OssTransport;
@@ -154,6 +159,10 @@ const toSdkError = (error: unknown, signal: AbortSignal | undefined): unknown =>
       });
 };
 
+/** SDK 的异常是否为签名被拒 */
+const isSignatureRejected = (error: unknown) =>
+  isRecord(error) && error.status === SIGNATURE_REJECTED_STATUS;
+
 /** 合并请求头：名称统一为小写，避免大小写不同的同名请求头同时出现、签名与发送不一致 */
 const buildHeaders = (file: Blob, options: UploadOptions): Record<string, string> => {
   const headers: Record<string, string> = {};
@@ -259,45 +268,71 @@ export const createOssUploader = (options: OssUploaderOptions): OssUploader => {
   ) => {
     const credentials = await abortable(credentialCache.get(), signal);
     const Client = await abortable(loadSdk(), signal);
+    /** 上传途中换新凭证失败的原因。SDK 会把分片中的异常复制为新的 Error，这里保留原始异常 */
+    let renewalFailure: { readonly error: unknown } | undefined;
     // 每次分片上传使用独立的客户端：SDK 的 cancel 作用于整个客户端，共用会误取消其他上传
     const client: OssClient = new Client({
       ...toClientOptions(credentials),
       ...(timeout > 0 ? { timeout } : {}),
-      // 长时间上传中，SDK 定期调用它换新凭证；缓存仍有效时直接返回缓存
+      // SDK 默认每 5 分钟才取一次凭证，期间凭证可能已经过期。设为 0 后每个请求前都来取，
+      // 何时换新只由缓存决定；缓存仍有效时直接返回，不会增加申请次数
+      refreshSTSTokenInterval: 0,
       refreshSTSToken: async () => {
-        const next = await credentialCache.get();
-        return {
-          accessKeyId: next.accessKeyId,
-          accessKeySecret: next.accessKeySecret,
-          stsToken: next.securityToken,
-        };
+        try {
+          const next = await credentialCache.get();
+          return {
+            accessKeyId: next.accessKeyId,
+            accessKeySecret: next.accessKeySecret,
+            stsToken: next.securityToken,
+          };
+        } catch (error) {
+          renewalFailure = { error };
+          throw error;
+        }
       },
     });
 
     const { 'content-type': mime, ...otherHeaders } = headers;
-    let uploadId: string | undefined;
+    /** SDK 的断点：初始化成功后才有，SDK 每传完一个分片就地更新它 */
+    let checkpoint: OssCheckpoint | undefined;
+    const attempt = () => {
+      // SDK 开始上传时会清除取消标记，所以必须在调用前同步检查，否则会丢失两次尝试之间的取消
+      throwIfAborted(signal);
+      return client.multipartUpload(key, file, {
+        mime,
+        headers: { ...otherHeaders },
+        ...(partSize ? { partSize } : {}),
+        ...(parallel ? { parallel } : {}),
+        ...(checkpoint ? { checkpoint } : {}),
+        progress: (ratio: number, current?: OssCheckpoint | null) => {
+          checkpoint ??= current ?? undefined;
+          notify(ratio * file.size);
+        },
+      });
+    };
+
     const cancel = () => {
       client.cancel();
     };
     signal?.addEventListener('abort', cancel, { once: true });
     try {
-      throwIfAborted(signal);
-      await client.multipartUpload(key, file, {
-        mime,
-        headers: otherHeaders,
-        ...(partSize ? { partSize } : {}),
-        ...(parallel ? { parallel } : {}),
-        progress: (ratio: number, checkpoint?: { uploadId?: string }) => {
-          uploadId ??= checkpoint?.uploadId;
-          notify(ratio * file.size);
-        },
-      });
+      try {
+        await attempt();
+      } catch (error) {
+        // 换新凭证失败的异常可能也带有 403（来自使用方的接口），不是 OSS 拒绝，不重试
+        if (signal?.aborted || renewalFailure || !isSignatureRejected(error)) throw error;
+        credentialCache.invalidate();
+        // 先取到新凭证再继续：申请失败时直接抛出原始异常，等待期间也可以取消
+        await abortable(credentialCache.get(), signal);
+        await attempt();
+      }
     } catch (error) {
       // 尽力中止这次分片上传，清理已上传的分片；失败（如凭证没有 AbortMultipartUpload 权限）时忽略，
       // 残留的分片由 Bucket 的生命周期规则清理
-      if (uploadId) {
-        client.abortMultipartUpload(key, uploadId).catch(() => undefined);
+      if (checkpoint) {
+        client.abortMultipartUpload(key, checkpoint.uploadId).catch(() => undefined);
       }
+      if (renewalFailure && !signal?.aborted) throw renewalFailure.error;
       throw toSdkError(error, signal);
     } finally {
       signal?.removeEventListener('abort', cancel);

@@ -1,4 +1,4 @@
-# @linwm-dev/i18n-kit
+# @linwm/i18n-kit
 
 ## 0.1.0
 

@@ -1,4 +1,4 @@
-# @linwm-dev/http-client
+# @linwm/http-client
 
 基于 axios 的类型化请求客户端。它不替代 axios，而是在 axios 之上收拢每个项目都要重复处理的几件事：
 
@@ -14,7 +14,7 @@
 ## 安装
 
 ```sh
-pnpm add @linwm-dev/http-client axios
+pnpm add @linwm/http-client axios
 ```
 
 `axios` 是 peer 依赖（`^1.20.0`），由使用方安装，与项目中其他直接使用 axios 的代码共用同一份。
@@ -22,7 +22,7 @@ pnpm add @linwm-dev/http-client axios
 ## 快速开始
 
 ```ts
-import { createCodeEnvelope, createHttpClient, isHttpError, toResult } from '@linwm-dev/http-client';
+import { createCodeEnvelope, createHttpClient, isHttpError, toResult } from '@linwm/http-client';
 
 export const http = createHttpClient({
   baseURL: import.meta.env.VITE_API_URL, // 如 https://api.example.com 或 /api
@@ -172,12 +172,12 @@ const user = await http.get('/user/info', { parse: UserSchema.parse });
 | `HttpError`、`isHttpError(error, kind?)` | 错误类型与类型守卫（可同时判断类别） |
 | `toResult(promise)` | 转为 `{ ok: true, data } \| { ok: false, error }`；只转换 `HttpError` |
 
-## 测试：`@linwm-dev/http-client/testing`
+## 测试：`@linwm/http-client/testing`
 
 模拟后端在 axios 适配器层截断请求，客户端的请求组装、解包与会话处理都使用真实代码：
 
 ```ts
-import { createMockBackend, replyStatus } from '@linwm-dev/http-client/testing';
+import { createMockBackend, replyStatus } from '@linwm/http-client/testing';
 
 // 响应包按你的后端约定构造
 const apiOk = (data: unknown) => ({ body: { code: 0, msg: 'success', data } });

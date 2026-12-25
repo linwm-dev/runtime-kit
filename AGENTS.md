@@ -2,11 +2,11 @@
 
 ## 仓库说明
 
-- runtime-kit：`@linwm-dev` 作用域下浏览器运行时库的 monorepo（pnpm 工作区），各包独立发布到 npm、独立版本。
+- runtime-kit：`@linwm` 作用域下浏览器运行时库的 monorepo（pnpm 工作区），各包独立发布到 npm、独立版本。
 - 包位于 `packages/<去掉作用域的包名>`：
-  - `@linwm-dev/http-client`：基于 axios 的类型化请求客户端（peer 依赖 `axios`），另有 `/testing` 子入口；
-  - `@linwm-dev/ali-oss-uploader`：浏览器直传阿里云 OSS（peer 依赖 `ali-oss`）；
-  - `@linwm-dev/i18n-kit`：i18n 翻译 key 规则（零依赖，不绑定 i18n 库）。
+  - `@linwm/http-client`：基于 axios 的类型化请求客户端（peer 依赖 `axios`），另有 `/testing` 子入口；
+  - `@linwm/ali-oss-uploader`：浏览器直传阿里云 OSS（peer 依赖 `ali-oss`）；
+  - `@linwm/i18n-kit`：i18n 翻译 key 规则（零依赖，不绑定 i18n 库）。
 - 根目录不发布（`private`），只放共用的工具链：TypeScript 基础配置、ESLint、Prettier、Vitest 项目与覆盖率、changesets、CI。
 - 通用库，面向任意项目：代码、注释、文档、测试数据都不得包含特定公司、产品或业务的信息（域名、接口路径、Bucket、业务码等用 `api.test`、`/users`、`bucket`、`images/a.png` 这类中性示例）。
 - 与框架无关：`packages/` 下的包不依赖 Vue、React 等任何框架。各包的设计说明与 API 见包内的 README.md。

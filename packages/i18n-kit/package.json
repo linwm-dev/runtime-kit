@@ -1,5 +1,5 @@
 {
-  "name": "@linwm-dev/i18n-kit",
+  "name": "@linwm/i18n-kit",
   "version": "0.1.0",
   "description": "i18n 翻译 key 规则：大小写前缀、历史 key 别名、扁平 key 查找与缺失处理，不绑定 i18n 库与框架",
   "keywords": [

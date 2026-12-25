@@ -1,5 +1,5 @@
 {
-  "name": "@linwm-dev/ali-oss-uploader",
+  "name": "@linwm/ali-oss-uploader",
   "version": "0.1.0",
   "description": "浏览器直传阿里云 OSS：STS 凭证缓存、V4 预签名上传（进度与取消）、大文件分片与防孤儿文件的上传会话",
   "keywords": [

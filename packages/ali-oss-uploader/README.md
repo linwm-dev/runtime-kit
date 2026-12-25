@@ -1,4 +1,4 @@
-# @linwm-dev/ali-oss-uploader
+# @linwm/ali-oss-uploader
 
 浏览器直传阿里云 OSS：文件用 STS 临时凭证从浏览器直接上传到 OSS，不经过应用服务器。在 [ali-oss](https://github.com/ali-sdk/ali-oss) 之上收拢每个项目都要重复处理的几件事：
 
@@ -15,7 +15,7 @@
 ## 安装
 
 ```sh
-pnpm add @linwm-dev/ali-oss-uploader ali-oss
+pnpm add @linwm/ali-oss-uploader ali-oss
 ```
 
 `ali-oss` 是 peer 依赖（`^6.23.0`），由使用方安装。不需要安装 `@types/ali-oss`：本包公开的类型不引用它。
@@ -23,7 +23,7 @@ pnpm add @linwm-dev/ali-oss-uploader ali-oss
 ## 快速开始
 
 ```ts
-import { createOssUploader, isOssUploadError } from '@linwm-dev/ali-oss-uploader';
+import { createOssUploader, isOssUploadError } from '@linwm/ali-oss-uploader';
 
 export const uploader = createOssUploader({
   // 申请 STS 临时凭证（请求自己的后端），字段映射为 StsCredentials
@@ -153,8 +153,8 @@ try {
 表单中「选择文件后立即上传」很常见，但文件在用户保存前就已经上传：换了文件、取消编辑或关闭页面，这些文件不会被业务数据引用，长期留在 OSS 上。上传会话记录本轮编辑中上传与换下的文件，在结束时删除不再被引用的那些。
 
 ```ts
-import { createUploadSession, getFileExtension, toObjectKey } from '@linwm-dev/ali-oss-uploader';
-import type { UploadProgress } from '@linwm-dev/ali-oss-uploader';
+import { createUploadSession, getFileExtension, toObjectKey } from '@linwm/ali-oss-uploader';
+import type { UploadProgress } from '@linwm/ali-oss-uploader';
 
 const session = createUploadSession({
   // 第一个参数是会话提供的 signal，其余参数由 session.upload 原样传入；返回保存到业务数据中的引用

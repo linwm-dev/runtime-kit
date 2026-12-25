@@ -1,4 +1,4 @@
-# @linwm-dev/ali-oss-uploader
+# @linwm/ali-oss-uploader
 
 ## 0.1.0
 

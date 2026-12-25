@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/linwm-dev/runtime-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/linwm-dev/runtime-kit/actions/workflows/ci.yml)
 
-`@linwm-dev` 作用域下的浏览器运行时库：把各项目反复实现、又逐渐分叉的基础能力（请求、上传、国际化等）收拢为独立发布的包。
+`@linwm` 作用域下的浏览器运行时库：把各项目反复实现、又逐渐分叉的基础能力（请求、上传、国际化等）收拢为独立发布的包。
 
 | 包 | 说明 | 依赖 |
 | --- | --- | --- |
-| [`@linwm-dev/http-client`](packages/http-client) | 基于 axios 的类型化请求客户端：响应包解包、错误归类、会话失效处理、凭证同源保护，附带测试用的模拟后端 | peer：`axios` |
-| [`@linwm-dev/ali-oss-uploader`](packages/ali-oss-uploader) | 浏览器直传阿里云 OSS：STS 凭证缓存、预签名上传（进度与取消）、大文件分片、防孤儿文件的上传会话 | peer：`ali-oss` |
-| [`@linwm-dev/i18n-kit`](packages/i18n-kit) | i18n 翻译 key 规则：大小写前缀、历史 key 别名、扁平 key 查找与缺失处理，不绑定 i18n 库 | 无 |
+| [`@linwm/http-client`](packages/http-client) | 基于 axios 的类型化请求客户端：响应包解包、错误归类、会话失效处理、凭证同源保护，附带测试用的模拟后端 | peer：`axios` |
+| [`@linwm/ali-oss-uploader`](packages/ali-oss-uploader) | 浏览器直传阿里云 OSS：STS 凭证缓存、预签名上传（进度与取消）、大文件分片、防孤儿文件的上传会话 | peer：`ali-oss` |
+| [`@linwm/i18n-kit`](packages/i18n-kit) | i18n 翻译 key 规则：大小写前缀、历史 key 别名、扁平 key 查找与缺失处理，不绑定 i18n 库 | 无 |
 
 各包的安装、用法与 API 见包内的 README。
 
@@ -25,9 +25,9 @@
 ```text
 runtime-kit/
 ├─ packages/
-│  ├─ http-client/          # @linwm-dev/http-client
-│  ├─ ali-oss-uploader/     # @linwm-dev/ali-oss-uploader
-│  └─ i18n-kit/             # @linwm-dev/i18n-kit
+│  ├─ http-client/          # @linwm/http-client
+│  ├─ ali-oss-uploader/     # @linwm/ali-oss-uploader
+│  └─ i18n-kit/             # @linwm/i18n-kit
 ├─ scripts/                 # 构建用的小工具
 ├─ .changeset/              # 待发布的变更说明
 ├─ .github/workflows/       # CI（每次推送完整检查）与发布（手动触发）
@@ -55,7 +55,7 @@ pnpm check          # lint、类型检查、带覆盖率门槛的单元测试、
 | `pnpm build` | 编译各包到各自的 `dist/` |
 | `pnpm lint:package` | 用 publint 与 Are the Types Wrong 校验各包的发布内容 |
 
-只处理一个包时可以用过滤：`pnpm --filter @linwm-dev/http-client test`，或在包目录中执行 `pnpm test`。
+只处理一个包时可以用过滤：`pnpm --filter @linwm/http-client test`，或在包目录中执行 `pnpm test`。
 
 ### 新增一个包
 

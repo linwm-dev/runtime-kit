@@ -3,7 +3,7 @@
 # - 没有待发布的 changeset 时：完整检查通过后，把尚未发布的版本发布到 npm，并附带来源证明（provenance）。
 #
 # 使用前的一次性设置：
-# 1. 仓库 Settings → Secrets and variables → Actions 中添加 NPM_TOKEN（npm 上可发布 @linwm-dev 作用域的令牌）；
+# 1. 仓库 Settings → Secrets and variables → Actions 中添加 NPM_TOKEN（npm 上可发布 @linwm 作用域的令牌）；
 # 2. 仓库 Settings → Actions → General 中勾选「Allow GitHub Actions to create and approve pull requests」。
 name: Release
 

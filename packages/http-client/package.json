@@ -1,5 +1,5 @@
 {
-  "name": "@linwm-dev/http-client",
+  "name": "@linwm/http-client",
   "version": "0.1.0",
   "description": "基于 axios 的类型化请求客户端：响应包解包、错误归类、会话失效处理与凭证同源保护",
   "keywords": [

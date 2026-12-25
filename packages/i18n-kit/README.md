@@ -1,4 +1,4 @@
-# @linwm-dev/i18n-kit
+# @linwm/i18n-kit
 
 翻译 key 的书写与查找规则。它不替代 vue-i18n、i18next 等 i18n 库，而是在它们的翻译函数之前收拢每个项目都要重复处理的几件事：
 
@@ -12,13 +12,13 @@
 ## 安装
 
 ```sh
-pnpm add @linwm-dev/i18n-kit
+pnpm add @linwm/i18n-kit
 ```
 
 ## 快速开始
 
 ```ts
-import { createKeyResolver, createTranslate } from '@linwm-dev/i18n-kit';
+import { createKeyResolver, createTranslate } from '@linwm/i18n-kit';
 
 const messages = {
   en: { common: { save: 'save all', total: '{0} items in total' } },
@@ -41,10 +41,10 @@ translate('common.total', [3]);   // 3 items in total（参数原样传给底层
 用项目的翻译函数覆盖全局 `t` 后，模板中的 `$t`、组件内的 `useI18n().t` 与组件外的 `translate` 规则一致：
 
 ```ts
-import { createKeyResolver, createTranslate } from '@linwm-dev/i18n-kit';
+import { createKeyResolver, createTranslate } from '@linwm/i18n-kit';
 import { createI18n } from 'vue-i18n';
 
-import type { Messages, Translate } from '@linwm-dev/i18n-kit';
+import type { Messages, Translate } from '@linwm/i18n-kit';
 
 export const i18n = createI18n({ legacy: false, locale: 'en', messages });
 
@@ -76,7 +76,7 @@ i18n.global.t = translate as typeof i18n.global.t;
 对中文等没有大小写之分的文字没有影响。`prefixes` 可以扩展或替换前缀表，多个前缀同时匹配时取最长的一个：
 
 ```ts
-import { CASE_PREFIXES, createTranslate } from '@linwm-dev/i18n-kit';
+import { CASE_PREFIXES, createTranslate } from '@linwm/i18n-kit';
 
 createTranslate({
   // ...
@@ -121,7 +121,7 @@ createTranslate({ resolve: key => current(key) ?? backup(key), translate: native
 `translate` 接受任意字符串，用于接口下发的动态 key。代码中写死的 key 可以换成更严格的类型，编辑器会提示可用的 key，写错时类型检查报错：
 
 ```ts
-import type { Translate, TranslationKey } from '@linwm-dev/i18n-kit';
+import type { Translate, TranslationKey } from '@linwm/i18n-kit';
 
 export const strictTranslate: Translate<TranslationKey<typeof messages.en>> = translate;
 
